@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id         Int       @id @default(autoincrement()) @map("id") @db.UnsignedInt
+  nome       String?   @map("nome") @db.VarChar(100)
+  login      String    @unique(map: "login_UNIQUE") @map("login") @db.VarChar(100)
+  senha      String    @map("senha") @db.VarChar(100)
+  criadoEm   DateTime  @map("criado_em") @db.DateTime(0)
+  alteradoEm DateTime  @map("alterado_em") @db.DateTime(0)
+  receitas   Receita[]
+
+  @@map("usuarios")
+}
+
+model Categoria {
+  id       Int       @id @default(autoincrement()) @map("id") @db.UnsignedInt
+  nome     String?   @unique(map: "nome_UNIQUE") @map("nome") @db.VarChar(100)
+  receitas Receita[]
+
+  @@map("categorias")
+}
+
+model Receita {
+  id                    Int        @id @default(autoincrement()) @map("id") @db.UnsignedInt
+  id_usuarios           Int        @map("id_usuarios") @db.UnsignedInt
+  id_categorias         Int?       @map("id_categorias") @db.UnsignedInt
+  nome                  String?    @map("nome") @db.VarChar(45)
+  tempo_preparo_minutos Int?       @map("tempo_preparo_minutos") @db.UnsignedInt
+  porcoes               Int?       @map("porcoes") @db.UnsignedInt
+  modo_preparo          String     @map("modo_preparo") @db.Text
+  ingredientes          String?    @map("ingredientes") @db.Text
+  criadoEm              DateTime   @map("criado_em") @db.DateTime(0)
+  alteradoEm            DateTime   @map("alterado_em") @db.DateTime(0)
+  usuario               Usuario    @relation(fields: [id_usuarios], references: [id], map: "fk_receitas_1")
+  categoria             Categoria? @relation(fields: [id_categorias], references: [id], onDelete: Cascade, map: "fk_receitas_2")
+
+  @@index([id_usuarios], map: "fk_receitas_1_idx")
+  @@index([id_categorias], map: "fk_receitas_2_idx")
+  @@map("receitas")
+}
